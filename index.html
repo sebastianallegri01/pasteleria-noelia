@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maison Sucrée</title>
+<style>
+/* ===== GENERAL ===== */
+body, html { margin: 0; padding: 0; font-family: 'Arial', sans-serif; }
+button { cursor: pointer; transition: background-color 0.3s; }
+
+/* ===== ENCABEZADO ===== */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #f8c8d8;
+  color: white;
+  padding: 5px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+header h1 { font-size: 1.5rem; }
+header .buttons { display: flex; gap: 10px; align-items: center; }
+header .buttons button {
+  background-color: white;
+  color: #f06292;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 5px;
+  font-weight: bold;
+}
+header .buttons button:hover { background-color: #f8c8d8; color: white; }
+
+/* ===== BOTON VOLVER ===== */
+#volverInicio {
+  display: none;
+  background-color: white;
+  color: #f06292;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 5px;
+  font-weight: bold;
+}
+#volverInicio:hover { background-color: #f8c8d8; color: white; }
+
+/* ===== MENU LATERAL ===== */
+#catalogoMenu {
+  position: fixed;
+  left: -500px;
+  top: 0;
+  width: 250px;
+  height: 100%;
+  background-color: #f06292;
+  color: white;
+  padding: 20px;
+  transition: left 0.3s;
+  overflow-y: auto;
+  z-index: 1001;
+}
+#catalogoMenu h2 { margin-top: 0; }
+.menu-item { cursor: pointer; margin: 10px 0; }
+.submenu { margin-left: 15px; display: none; }
+
+#overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,123,255,0.3);
+  display: none;
+  z-index: 100;
+}
+
+/* ===== CARRITO LATERAL ===== */
+#carritoPanel {
+  position: fixed;
+  top: 0;
+  right: -500px;
+  width: 350px;
+  height: 100%;
+  background-color: white;
+  box-shadow: -2px 0 5px rgba(0,0,0,0.3);
+  padding: 20px;
+  transition: right 0.3s;
+  z-index: 1002;
+  overflow-y: auto;
+}
+#carritoPanel h2 { margin-top: 0; color: #f06292; }
+.carrito-item { margin-bottom: 10px; border-bottom: 1px solid #ddd; padding-bottom: 5px; display: flex; justify-content: space-between; align-items: center; }
+.carrito-item p { margin: 3px 0; }
+.carrito-item button { background-color: #f06292; color: white; border: none; padding: 3px 6px; border-radius: 5px; cursor: pointer; }
+.carrito-item button:hover { background-color: #f8c8d8; color: #f06292; }
+#cerrarCarrito { background-color: #f06292; color: white; border: none; padding: 5px 10px; border-radius: 5px; margin-bottom: 10px; }
+#cerrarCarrito:hover { background-color: #f8c8d8; color: white; }
+
+/* ===== BOTON CARRITO ===== */
+.carrito-btn {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 5px;
+  cursor: pointer;
+  z-index: 1003;
+}
+.carrito-btn:hover { background-color: #f8c8d8; color: #f06292; }
+
+/* ===== BANNER PRINCIPAL ===== */
+
+#banner {
+  background-image: url('https://png.pngtree.com/png-vector/20220726/ourlarge/pngtree-bakery-products-sweet-pastry-cooking-png-image_6087115.png');
+  background-size: cover;
+  background-position: center;
+  text-align: center;
+  padding: 100px 20px;
+  position: relative;
+}
+
+#banner .banner-text {
+  display: inline-block;
+  background: rgba(240, 98, 145, 0.539); /* Rosa semi-transparente */
+  border: 3px solid #f06291b3;          /* Borde rosa fuerte */
+  border-radius: 15px;
+  padding: 20px 30px;
+  color: white;
+  text-shadow: 2px 2px 5px rgba(0,0,0,0.4); /* sombra para resaltar */
+}
+
+#banner h2 { font-size: 2.5rem; margin: 0; }
+#banner p { font-size: 1.2rem; margin: 5px 0 0 0; }
+
+/* ===== PRODUCTOS ===== */
+#productos {
+  background-color: white;
+  padding: 40px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+}
+.producto-card {
+  background-color: #ffe6f0;
+  border-radius: 10px;
+  padding: 15px;
+  width: 200px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.producto-card img { 
+  width: 100%; 
+  border-radius: 10px; 
+  display: block; 
+  margin-bottom: 10px;
+}
+.producto-card h3 { margin: 0 0 5px; font-size: 1.1rem; }
+.producto-card p { margin: 3px 0; font-size: 0.95rem; }
+.producto-card .descripcion { color: #555; margin-bottom: 10px; }
+.producto-card .agregar-btn {
+  background-color: white;
+  color: #f06292;
+  border: none;
+  padding: 8px 10px;
+  border-radius: 5px;
+  font-weight: bold;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+.producto-card .agregar-btn:hover { background-color: #f8c8d8; color: #f06292; }
+
+/* Cantidad en boton */
+.producto-card .cantidad-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: #f06292;
+  color: white;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 0.8rem;
+}
+
+/* ===== PIE DE PAGINA ===== */
+footer {
+  background-color: #f8c8d8;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🍰 Maison Sucrée</h1>
+<div class="buttons">
+  <button onclick="abrirCatalogo()">Catálogo</button>
+  <button id="volverInicio" onclick="volverInicio()">Volver a inicio</button>
+  <button class="carrito-btn" onclick="abrirCarrito()">🛒 <span id="contadorCarrito">0</span></button>
+</div>
+</header>
+
+<div id="catalogoMenu">
+  <h2>Catálogo</h2>
+  <div class="menu-item" onclick="toggleSubmenu('tortasSub')">Tortas</div>
+  <div id="tortasSub" class="submenu">
+    <div onclick="filtrarProducto('Pastafrola')">Pastafrola</div>
+    <div onclick="filtrarProducto('Torta de Coco')">Torta de Coco</div>
+    <div onclick="filtrarProducto('Torta de Ricota')">Torta de Ricota</div>
+    <div onclick="filtrarProducto('Torta Valeria')">Torta Valeria</div>
+    <div onclick="filtrarProducto('Budines')">Budines</div>
+  </div>
+<div class="menu-item" onclick="toggleSubmenu('galletitasSub')">Galletitas</div>
+  <div id="galletitasSub" class="submenu">
+    <div onclick="filtrarProducto('Donas')">Donas</div>
+    <div onclick="filtrarProducto('Roklets')">Roklets</div>
+    <div onclick="filtrarProducto('Pepitos')">Pepitos</div>
+    <div onclick="filtrarProducto('Pepas')">Pepas</div>
+    <div onclick="filtrarProducto('Surtido')">Surtido</div>
+  </div>
+  <div class="menu-item" onclick="filtrarProducto('Alfajores de Maicena')">Alfajores de Maicena</div>
+</div>
+
+<div id="overlay" onclick="cerrarCatalogo()"></div>
+
+<div id="banner">
+  <div class="banner-text">
+    <h2>Bienvenido a Maison Sucrée</h2>
+    <p>Delicias hechas con amor y azúcar</p>
+  </div>
+</div>
+
+
+<section id="productos">
+  <!-- Productos se cargarán desde JS -->
+</section>
+
+<div id="carritoPanel">
+  <button id="cerrarCarrito" onclick="cerrarCarrito()">Cerrar 🛒</button>
+  <h2>Tu carrito</h2>
+  <div id="carritoItems"></div>
+  <p id="totalCarrito">Total: $0</p>
+
+  <h3>Datos del pedido</h3>
+  <input type="text" id="nombreCliente" placeholder="Nombre" style="width: 100%; margin-bottom: 5px; padding: 5px;">
+  <input type="text" id="telefonoCliente" placeholder="Teléfono" style="width: 100%; margin-bottom: 5px; padding: 5px;">
+  <select id="metodoPago" style="width:100%; margin-bottom:10px; padding:5px;">
+    <option value="">Seleccione método de pago</option>
+    <option value="Efectivo">Efectivo</option>
+    <option value="Transferencia">Transferencia</option>
+  </select>
+  
+  <button onclick="finalizarPedido()" style="background-color:#007bff; color:white; width:100%; padding:10px; border:none; border-radius:5px;">Finalizar Pedido</button>
+</div>
+
+<footer> 📍 Bolivar 5035 - Mar del Plata<br> 
+  📞 +54 223 305-9755<br> 
+  © 2025 Maison Sucrée 
+</footer>
+<script>
+// ===== PRODUCTOS =====
+const productos = [
+  { id:1, nombre:'Pastafrola', descripcion:'Deliciosa pastafrola casera', precio:3000, img:'https://2.bp.blogspot.com/-WgbfS1IiCng/WWe3jogZkbI/AAAAAAAACIs/DwQaVMGfn0oajMDg00wwYd9tUX2dLEjKQCLcBGAs/s1600/DSC_0032%2B1.jpg' },
+  { id:2, nombre:'Torta de Coco', descripcion:'Con coco y dulce de leche', precio:3800, img:'https://razafolklorica.com/wp-content/uploads/2019/02/Tarta-de-coco-y-dulce-de-leche-1500x1000.jpg' },
+  { id:3, nombre:'Torta de Ricota', descripcion:'Ricota suave y dulce', precio:3800, img:'http://www.topicmagazine.info/wp-content/uploads/2020/07/torta-de-ricota.jpg' },
+  { id:4, nombre:'Torta Valeria', descripcion:'Torta especial de chocolate', precio:3800, img:'https://tse2.mm.bing.net/th/id/OIP.zobCbAIHpRtgSCpgBtLQTQHaFj?pid=Api&P=0&h=180' },
+
+  // Productos nuevos
+  { id:5, nombre:'Donas', descripcion:'Galletitas con forma de donas', precio:1800, img:'https://www.lomismoperosano.cl/wp-content/uploads/2022/03/receta-GALLETAS-DONUTS-NARANJA.jpg' },
+  { id:6, nombre:'Roklets', descripcion:'Galletitas crocantes con roklets', precio:1800, img:'https://razafolklorica.com/wp-content/uploads/2024/03/Galletitas-con-Rocklets-Fb-1.jpg' },
+  { id:7, nombre:'Pepitos', descripcion:'Con muchas chispas', precio:1800, img:'https://recetastips.com/wp-content/uploads/2020/09/Galletas-con-Chispas-de-Chocolate-720x444.jpg' },
+  { id:8, nombre:'Pepas', descripcion:'Galletitas rellenas tradicionales', precio:1800, img:'https://i.pinimg.com/originals/c8/a2/23/c8a223e1881b7b431202dde6e29401c1.jpg' },
+  { 
+  id: 9, 
+  nombre: 'Surtido', 
+  descripcion: 'Variedad de galletitas surtidas', 
+  precio: 1800, 
+  img: 'img/surtido.jpg'  // Asegúrate de poner .jpg o .png según corresponda
+},
+  { id:10, nombre:'Alfajores de Maicena', descripcion:'Clásicos alfajores rellenos de dulce de leche', precio:2600, img:'https://i.pinimg.com/originals/e6/19/f3/e619f31fd1de231c207b4ed41f734078.jpg' },
+  { 
+  id: 11, 
+  nombre: 'Budines', 
+  descripcion: 'Variedad de budines', 
+  precio: 1800, 
+  img: 'img/budines.jpg'  // Asegúrate de poner .jpg o .png según corresponda
+},];
+
+
+let carrito = {};
+
+// ===== RENDER PRODUCTOS =====
+const productosContainer = document.getElementById('productos');
+
+function renderProductos(lista) {
+  productosContainer.innerHTML = '';
+  lista.forEach(prod => {
+    const card = document.createElement('div');
+    card.className = 'producto-card';
+    card.innerHTML = `
+      <img src="${prod.img}" alt="${prod.nombre}">
+      <h3>${prod.nombre}</h3>
+      <p class="descripcion">${prod.descripcion}</p>
+      <p>Precio: $${prod.precio}</p>
+      <button class="agregar-btn" onclick="agregarAlCarrito(${prod.id})">
+        Agregar
+        <span id="cant${prod.id}" class="cantidad-btn">0</span>
+      </button>
+    `;
+    productosContainer.appendChild(card);
+  });
+}
+
+renderProductos(productos);
+
+// ===== FILTRAR PRODUCTO =====
+function filtrarProducto(nombre) {
+  const filtrados = productos.filter(p => p.nombre === nombre);
+  renderProductos(filtrados);
+  abrirCatalogo();
+  document.getElementById('volverInicio').style.display = 'inline-block';
+}
+
+function volverInicio() {
+  renderProductos(productos);
+  document.getElementById('volverInicio').style.display = 'none';
+}
+
+// ===== MENU LATERAL =====
+function abrirCatalogo() {
+  document.getElementById('catalogoMenu').style.left = '0';
+  document.getElementById('overlay').style.display = 'block';
+}
+function cerrarCatalogo() {
+  document.getElementById('catalogoMenu').style.left = '-500px';
+  document.getElementById('overlay').style.display = 'none';
+}
+function toggleSubmenu(id) {
+  const el = document.getElementById(id);
+  el.style.display = el.style.display === 'block' ? 'none' : 'block';
+}
+
+// ===== CARRITO =====
+function agregarAlCarrito(id) {
+  if(carrito[id]) {
+    carrito[id].cantidad += 1;
+  } else {
+    const prod = productos.find(p => p.id === id);
+    carrito[id] = {...prod, cantidad:1};
+  }
+  document.getElementById('cant'+id).textContent = carrito[id].cantidad;
+  actualizarCarrito();
+}
+
+function eliminarDelCarrito(id) {
+  delete carrito[id];
+  document.getElementById('cant'+id).textContent = 0;
+  actualizarCarrito();
+}
+
+function actualizarCarrito() {
+  const container = document.getElementById('carritoItems');
+  container.innerHTML = '';
+  let total = 0;
+  Object.values(carrito).forEach(item => {
+    total += item.precio * item.cantidad;
+    const div = document.createElement('div');
+    div.className = 'carrito-item';
+    div.innerHTML = `
+      <p>${item.nombre} x${item.cantidad} - $${item.precio*item.cantidad}</p>
+      <button onclick="eliminarDelCarrito(${item.id})">Eliminar</button>
+    `;
+    container.appendChild(div);
+  });
+  document.getElementById('totalCarrito').textContent = 'Total: $'+total;
+  document.getElementById('contadorCarrito').textContent = Object.keys(carrito).length;
+}
+
+function abrirCarrito() {
+  document.getElementById('carritoPanel').style.right = '0';
+}
+
+function cerrarCarrito() {
+  document.getElementById('carritoPanel').style.right = '-500px';
+}
+
+// ===== FINALIZAR PEDIDO =====
+function finalizarPedido() {
+  const nombre = document.getElementById('nombreCliente').value.trim();
+  const telefono = document.getElementById('telefonoCliente').value.trim();
+  const metodoPago = document.getElementById('metodoPago').value;
+  
+  if(!nombre || !telefono) { alert('Ingrese nombre y teléfono'); return; }
+  if(!metodoPago) { alert('Seleccione un método de pago'); return; }
+  if(Object.keys(carrito).length === 0) { alert('El carrito está vacío'); return; }
+
+  let mensaje = `Hola! Soy ${nombre}.\n📞 Tel: ${telefono}\nMétodo de pago: ${metodoPago}\n\nQuiero hacer el siguiente pedido:\n`;
+  Object.values(carrito).forEach(item => {
+    mensaje += `- ${item.nombre} x${item.cantidad} - $${item.precio*item.cantidad}\n`;
+  });
+  mensaje += `\nTotal: $${Object.values(carrito).reduce((sum,i)=>sum+i.precio*i.cantidad,0)}`;
+
+  const numeroDestino = "542233059755"; // fijo
+  const urlWhatsapp = `https://wa.me/${numeroDestino}?text=${encodeURIComponent(mensaje)}`;
+  window.open(urlWhatsapp, '_blank');
+}
+</script>
+
+</body>
+</html>
